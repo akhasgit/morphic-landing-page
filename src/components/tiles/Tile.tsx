@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { tiles } from "@/config/tiles";
+import { tileLabel, tiles } from "@/config/tiles";
+import { getSiteMode } from "@/lib/site-mode";
 import { TileProvider } from "./TileContext";
 
 /**
@@ -12,8 +13,9 @@ import { TileProvider } from "./TileContext";
  *     content
  *     .tile-dim  darkens as the next tile covers this one
  */
-export function Tile({ index, children }: { index: number; children: ReactNode }) {
+export async function Tile({ index, children }: { index: number; children: ReactNode }) {
   const t = tiles[index];
+  const mode = await getSiteMode();
   return (
     <section
       id={t.id}
@@ -22,7 +24,7 @@ export function Tile({ index, children }: { index: number; children: ReactNode }
       data-revealed={index === 0 ? "true" : "false"}
       className="tile"
       style={{ zIndex: index + 1 }}
-      aria-label={t.label}
+      aria-label={tileLabel(t, mode)}
     >
       <div className="tile-shade" aria-hidden="true" />
       <div className="tile-frame">

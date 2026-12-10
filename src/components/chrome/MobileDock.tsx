@@ -3,11 +3,12 @@
 import { AnimatePresence, m as motion, motionValue } from "motion/react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { pad2, tiles } from "@/config/tiles";
+import { pad2, tileLabel, tiles } from "@/config/tiles";
 import { track } from "@/lib/analytics";
 import { innerProgress, jumpToTile, sequenceTiles, useTileStore } from "@/store/tiles";
 import { useOnceTrue } from "@/lib/hooks";
-import { InstallButton } from "../ui/InstallButton";
+import { CtaButton } from "../ui/CtaButton";
+import { useSiteMode } from "../ui/SiteMode";
 import { useThemeAt } from "./useThemeAt";
 
 const FULL = motionValue(1);
@@ -16,6 +17,7 @@ const Sheet = dynamic(() => import("../ui/Sheet").then((mod) => mod.Sheet), { ss
 /** Bottom glass dock with story-style segments (§6.6). Hidden on the hero. */
 export function MobileDock() {
   const active = useTileStore((s) => s.activeIndex);
+  const mode = useSiteMode();
   const theme = useThemeAt("bottom");
   const [sheet, setSheet] = useState(false);
   const sheetLoaded = useOnceTrue(sheet);
@@ -36,7 +38,7 @@ export function MobileDock() {
           type="button"
           className="dock-nav"
           onClick={() => setSheet(true)}
-          aria-label={`Section ${active + 1} of ${tiles.length}: ${tiles[active].label}. Show all sections`}
+          aria-label={`Section ${active + 1} of ${tiles.length}: ${tileLabel(tiles[active], mode)}. Show all sections`}
         >
           <span className="dock-segs" aria-hidden="true">
             {tiles.map((t, k) => (
@@ -60,12 +62,12 @@ export function MobileDock() {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.25 }}
               >
-                {tiles[active].label}
+                {tileLabel(tiles[active], mode)}
               </motion.span>
             </AnimatePresence>
           </span>
         </button>
-        <InstallButton tile="dock" size="sm" short className="h-10 rounded-[12px] px-4" />
+        <CtaButton tile="dock" size="sm" short className="h-10 rounded-[12px] px-4" />
       </motion.div>
 
       {sheetLoaded && (
@@ -84,7 +86,7 @@ export function MobileDock() {
                 }}
               >
                 <span className="font-mono text-[12px] text-ink-3">{pad2(k + 1)}</span>
-                <span className={k === active ? "font-semibold" : ""}>{t.label}</span>
+                <span className={k === active ? "font-semibold" : ""}>{tileLabel(t, mode)}</span>
                 {k === active && <span className="ml-auto h-1.5 w-5 rounded-full bg-accent" aria-hidden="true" />}
               </button>
             </li>

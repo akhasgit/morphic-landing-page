@@ -16,6 +16,13 @@ export const tiles = [
 
 export type TileId = (typeof tiles)[number]["id"];
 
+/** Waitlist mode renames the last section; every other label is the same in both modes. */
+const WAITLIST_LABELS: Partial<Record<TileId, string>> = { "get-morphic": "Join the waitlist" };
+
+export function tileLabel(tile: { id: TileId; label: string }, mode: "normal" | "waitlist"): string {
+  return (mode === "waitlist" && WAITLIST_LABELS[tile.id]) || tile.label;
+}
+
 /** Floating chrome (logo, glass pill, dock) only needs light vs dark ink. */
 export function chromeTheme(theme: TileTheme): "light" | "dark" {
   return theme === "hero" || theme === "light" ? "light" : "dark";

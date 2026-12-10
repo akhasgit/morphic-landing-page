@@ -16,7 +16,11 @@ export type AnalyticsEvent =
   | "idea_prompt_submit"
   | "pricing_billing_toggle"
   | "checkout_click"
-  | "email_capture";
+  | "email_capture"
+  | "waitlist_open"
+  | "waitlist_submit"
+  | "waitlist_success"
+  | "waitlist_error";
 
 type Props = Record<string, string | number | boolean | undefined>;
 

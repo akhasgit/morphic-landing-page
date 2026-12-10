@@ -6,7 +6,8 @@ import { tileIndex } from "@/config/tiles";
 import { track } from "@/lib/analytics";
 import { jumpToTile, useTileStore } from "@/store/tiles";
 import { AppIcon } from "../ui/AppIcon";
-import { InstallButton } from "../ui/InstallButton";
+import { CtaButton } from "../ui/CtaButton";
+import { useSiteMode } from "../ui/SiteMode";
 import { useThemeAt } from "./useThemeAt";
 import "./chrome.css";
 
@@ -14,6 +15,7 @@ import "./chrome.css";
 export function FloatingChrome() {
   const theme = useThemeAt(36);
   const active = useTileStore((s) => s.activeIndex);
+  const mode = useSiteMode();
 
   return (
     <>
@@ -44,13 +46,15 @@ export function FloatingChrome() {
           >
             Pricing
           </a>
-          <a
-            href={site.accountUrl}
-            className="rounded-full px-3 py-2 text-[14px] font-medium text-ink-2 transition-colors hover:text-ink"
-            onClick={() => track("pill_nav", { to: "account", from: "top-bar" })}
-          >
-            Manage account
-          </a>
+          {mode === "normal" && (
+            <a
+              href={site.accountUrl}
+              className="rounded-full px-3 py-2 text-[14px] font-medium text-ink-2 transition-colors hover:text-ink"
+              onClick={() => track("pill_nav", { to: "account", from: "top-bar" })}
+            >
+              Manage account
+            </a>
+          )}
           <AnimatePresence initial={false}>
             {active > 0 && (
               <motion.div
@@ -62,7 +66,7 @@ export function FloatingChrome() {
                 transition={{ type: "spring", stiffness: 320, damping: 32 }}
               >
                 <div className="pl-1">
-                  <InstallButton tile="nav" size="sm" short className="rounded-full" />
+                  <CtaButton tile="nav" size="sm" short className="rounded-full" />
                 </div>
               </motion.div>
             )}

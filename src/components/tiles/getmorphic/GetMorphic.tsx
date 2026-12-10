@@ -4,7 +4,8 @@ import { MousePointer2, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { dotBus } from "@/components/dotfield/bus";
 import { DotField } from "@/components/dotfield/DotField";
-import { InstallButton } from "@/components/ui/InstallButton";
+import { CtaButton } from "@/components/ui/CtaButton";
+import { useSiteMode } from "@/components/ui/SiteMode";
 import { track } from "@/lib/analytics";
 import { useUi } from "@/store/ui";
 import { useTile } from "../TileContext";
@@ -19,6 +20,7 @@ export function GetMorphicField() {
 /** Install CTA: hovering makes the M breathe; the idea input pulses it on submit. */
 export function GetMorphicCta() {
   const [pulse, setPulse] = useState(0);
+  const mode = useSiteMode();
   useEffect(() => {
     const on = () => setPulse((p) => p + 1);
     window.addEventListener("morphic:pulse-cta", on);
@@ -27,14 +29,14 @@ export function GetMorphicCta() {
   return (
     <div className="gm-cta">
       <span className="gm-cta-btn" key={pulse} data-pulse={pulse > 0 || undefined}>
-        <InstallButton
+        <CtaButton
           tile="get-morphic"
           size="lg"
           sweep
           onPointerEnter={() => dotBus.breathe(true)}
         />
       </span>
-      <p className="gm-micro">Free plan · No credit card</p>
+      <p className="gm-micro">{mode === "waitlist" ? "Free to join" : "Free plan · No credit card"}</p>
     </div>
   );
 }
@@ -61,6 +63,7 @@ export function IdeaInput() {
   const [value, setValue] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const toast = useUi((s) => s.toast);
+  const mode = useSiteMode();
 
   return (
     <form
@@ -71,7 +74,7 @@ export function IdeaInput() {
         const prompt = value.trim();
         if (!prompt) return;
         await copy(prompt);
-        toast("Copied — paste it into Morphic after installing");
+        toast(mode === "waitlist" ? "Copied — try it when Morphic launches" : "Copied — paste it into Morphic after installing");
         dotBus.shockwaveFrom(formRef.current, 1.3);
         window.dispatchEvent(new Event("morphic:pulse-cta"));
         track("idea_prompt_submit", { prompt: prompt.slice(0, 300) });

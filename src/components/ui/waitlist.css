@@ -1,0 +1,31 @@
+/* ───────── Waitlist mode: email fields (dialog + hero form) ───────── */
+
+.waitlist-input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* 16px keeps iOS from zooming on focus */
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.waitlist-input::placeholder {
+  color: var(--ink-3);
+}
+.waitlist-input:hover {
+  border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.waitlist-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+.waitlist-input[aria-invalid="true"] {
+  border-color: #f87171;
+}

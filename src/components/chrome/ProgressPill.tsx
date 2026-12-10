@@ -9,10 +9,11 @@ import {
   useVelocity,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { pad2, tiles } from "@/config/tiles";
+import { pad2, tileLabel, tiles } from "@/config/tiles";
 import { track } from "@/lib/analytics";
 import { useIsoLayoutEffect } from "@/lib/hooks";
 import { innerProgress, jumpToTile, sequenceTiles, useTileStore } from "@/store/tiles";
+import { useSiteMode } from "../ui/SiteMode";
 import { useThemeAt } from "./useThemeAt";
 
 // Geometry (§6.5): 6px dots, 12px gaps, a 6×28 active capsule, 14px padding.
@@ -34,6 +35,7 @@ const SPRING = { type: "spring", stiffness: 420, damping: 30 } as const;
  */
 export function ProgressPill() {
   const active = useTileStore((s) => s.activeIndex);
+  const mode = useSiteMode();
   const theme = useThemeAt("center");
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
@@ -104,14 +106,14 @@ export function ProgressPill() {
             animate={{ y: slotCenter(k, active) - 9 }}
             transition={reduced ? { duration: 0 } : SPRING}
             aria-current={k === active ? "true" : undefined}
-            aria-label={`${pad2(k + 1)} ${t.label}`}
+            aria-label={`${pad2(k + 1)} ${tileLabel(t, mode)}`}
             onClick={() => {
               track("pill_nav", { to: t.id });
               jumpToTile(k);
             }}
           >
             <span className="pill-label" aria-hidden="true">
-              {t.label}
+              {tileLabel(t, mode)}
             </span>
             <span className="pill-dot" aria-hidden="true" />
           </motion.button>
@@ -150,7 +152,7 @@ export function ProgressPill() {
             aria-hidden="true"
           >
             <span className="num">{pad2(flash.index + 1)}</span>
-            {tiles[flash.index].label}
+            {tileLabel(tiles[flash.index], mode)}
           </motion.div>
         )}
       </AnimatePresence>

@@ -3,6 +3,8 @@ import { site } from "@/config/site";
 import { cssVars } from "@/lib/css";
 import { Ph } from "@/components/ui/Ph";
 import { StoreLink } from "@/components/ui/StoreLink";
+import { WaitlistEyebrow } from "@/components/ui/WaitlistEyebrow";
+import { getSiteMode } from "@/lib/site-mode";
 import { HeroCtas } from "./HeroCtas";
 import { HeroDemo } from "./HeroDemo";
 import { HeroField } from "./HeroField";
@@ -12,8 +14,9 @@ import "./hero.css";
 const H1 = "Tell any website how to look.";
 
 /** Tile 01 — Intro (§7.1). The H1 and copy are static HTML (the LCP element). */
-export function IntroTile() {
+export async function IntroTile() {
   const words = H1.split(" ");
+  const waitlist = (await getSiteMode()) === "waitlist";
   return (
     <>
       <HeroField />
@@ -21,10 +24,14 @@ export function IntroTile() {
         <div className="hero-grid">
           <div id="hero-copy" className="hero-copy">
             <div className="reveal" style={cssVars({ i: 0 })}>
-              <StoreLink tile="intro-eyebrow" className="hero-eyebrow glass">
-                <span className="live-dot" aria-hidden="true" />
-                Now on the Chrome Web Store <span aria-hidden="true">→</span>
-              </StoreLink>
+              {waitlist ? (
+                <WaitlistEyebrow />
+              ) : (
+                <StoreLink tile="intro-eyebrow" className="hero-eyebrow glass">
+                  <span className="live-dot" aria-hidden="true" />
+                  Now on the Chrome Web Store <span aria-hidden="true">→</span>
+                </StoreLink>
+              )}
             </div>
 
             <h1 className="h1-hero hero-h1 reveal" style={cssVars({ i: 1 })}>
@@ -52,7 +59,8 @@ export function IntroTile() {
             </div>
 
             <p className="hero-micro reveal" style={cssVars({ i: 5 })}>
-              Free plan · No credit card · <Ph value={site.supportedBrowsers} />
+              {waitlist ? "Free to join · " : "Free plan · No credit card · "}
+              <Ph value={site.supportedBrowsers} />
             </p>
           </div>
 
