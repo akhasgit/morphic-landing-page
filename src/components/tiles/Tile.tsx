@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { tileLabel, tiles } from "@/config/tiles";
+import { tileLabel, visibleTiles } from "@/config/tiles";
 import { getSiteMode } from "@/lib/site-mode";
 import { TileProvider } from "./TileContext";
 
@@ -14,8 +14,9 @@ import { TileProvider } from "./TileContext";
  *     .tile-dim  darkens as the next tile covers this one
  */
 export async function Tile({ index, children }: { index: number; children: ReactNode }) {
-  const t = tiles[index];
   const mode = await getSiteMode();
+  // `index` is the place among the sections on the page (waitlist mode has no Pricing).
+  const t = visibleTiles(mode)[index];
   return (
     <section
       id={t.id}

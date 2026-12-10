@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { tiles } from "@/config/tiles";
 import { track } from "@/lib/analytics";
 import { useTileStore } from "@/store/tiles";
 
@@ -28,7 +27,8 @@ export function TileController() {
       window.clearTimeout(settleTimer);
       // Hash + analytics only once the user stays on a tile (smooth jumps pass through others).
       settleTimer = window.setTimeout(() => {
-        const id = tiles[index].id;
+        // The section's own id: right in both modes (waitlist mode has no Pricing section).
+        const id = sections[index].id;
         const hash = index === 0 ? "" : `#${id}`;
         if (window.location.hash !== hash) {
           window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${hash}`);

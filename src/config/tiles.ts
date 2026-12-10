@@ -15,6 +15,18 @@ export const tiles = [
 ] as const satisfies readonly { id: string; label: string; theme: TileTheme }[];
 
 export type TileId = (typeof tiles)[number]["id"];
+export type TileDef = (typeof tiles)[number];
+
+const WAITLIST_TILES: readonly TileDef[] = tiles.filter((t) => t.id !== "pricing");
+
+/**
+ * The sections actually on the page, in order. Normal mode: all nine. Waitlist mode: no
+ * Pricing, so the later sections move up. Everything that counts sections, numbers them
+ * (`data-tile`) or jumps to one uses this list. `tileIndex()` stays the full-list index.
+ */
+export function visibleTiles(mode: "normal" | "waitlist"): readonly TileDef[] {
+  return mode === "waitlist" ? WAITLIST_TILES : tiles;
+}
 
 /** Waitlist mode renames the last section; every other label is the same in both modes. */
 const WAITLIST_LABELS: Partial<Record<TileId, string>> = { "get-morphic": "Join the waitlist" };

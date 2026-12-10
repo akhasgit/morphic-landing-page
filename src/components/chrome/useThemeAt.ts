@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { chromeTheme, tiles } from "@/config/tiles";
+import { chromeTheme, type TileTheme } from "@/config/tiles";
 
 /**
  * Theme of the tile painted under a given viewport y. Incoming tiles slide up over the
@@ -12,6 +12,8 @@ import { chromeTheme, tiles } from "@/config/tiles";
 type Probe = number | "center" | "bottom";
 
 let tops: number[] = [];
+// Read from the sections on the page (data-theme), so a hidden section never shifts the colors.
+let themes: TileTheme[] = [];
 const listeners = new Set<() => void>();
 let frame = 0;
 let started = false;
@@ -19,6 +21,7 @@ let started = false;
 function measure() {
   const sections = document.querySelectorAll<HTMLElement>("section[data-tile]");
   tops = Array.from(sections, (s) => s.getBoundingClientRect().top + window.scrollY);
+  themes = Array.from(sections, (s) => (s.dataset.theme as TileTheme | undefined) ?? "hero");
 }
 
 function notify() {
@@ -57,7 +60,7 @@ function themeAt(probe: Probe): "light" | "dark" {
   const y = window.scrollY + vy;
   let index = 0;
   for (let i = 0; i < tops.length; i++) if (tops[i] <= y + 0.5) index = i;
-  return chromeTheme(tiles[Math.min(index, tiles.length - 1)].theme);
+  return chromeTheme(themes[index] ?? "hero");
 }
 
 export function useThemeAt(probe: Probe) {
