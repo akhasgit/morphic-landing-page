@@ -9,7 +9,7 @@ import {
   useVelocity,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { pad2, tileLabel, tiles } from "@/config/tiles";
+import { pad2, tileLabel, visibleTiles } from "@/config/tiles";
 import { track } from "@/lib/analytics";
 import { useIsoLayoutEffect } from "@/lib/hooks";
 import { innerProgress, jumpToTile, sequenceTiles, useTileStore } from "@/store/tiles";
@@ -22,8 +22,8 @@ const GAP = 12;
 const ACT = 28;
 const PAD = 14;
 const PITCH = DOT + GAP;
-const N = tiles.length;
-const HEIGHT = PAD * 2 + (N - 1) * PITCH + ACT;
+/** Closed height for n sections (nine normally, eight in waitlist mode). */
+const pillHeight = (n: number) => PAD * 2 + (n - 1) * PITCH + ACT;
 const slotTop = (k: number, a: number) => PAD + k * PITCH + (k > a ? ACT - DOT : 0);
 const slotCenter = (k: number, a: number) => slotTop(k, a) + (k === a ? ACT : DOT) / 2;
 const SPRING = { type: "spring", stiffness: 420, damping: 30 } as const;
@@ -36,6 +36,9 @@ const SPRING = { type: "spring", stiffness: 420, damping: 30 } as const;
 export function ProgressPill() {
   const active = useTileStore((s) => s.activeIndex);
   const mode = useSiteMode();
+  const sections = visibleTiles(mode);
+  const N = sections.length;
+  const HEIGHT = pillHeight(N);
   const theme = useThemeAt("center");
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
@@ -74,7 +77,7 @@ export function ProgressPill() {
     return () => window.clearTimeout(t);
   }, [active]);
 
-  const activeId = tiles[active].id;
+  const activeId = sections[active].id;
   const fill = innerProgress[activeId];
 
   return (
@@ -96,7 +99,7 @@ export function ProgressPill() {
         animate={{ width: open ? 212 : 44, height: open ? HEIGHT + 30 : HEIGHT }}
         transition={{ type: "spring", stiffness: 380, damping: 34 }}
       >
-        {tiles.map((t, k) => (
+        {sections.map((t, k) => (
           <motion.button
             key={t.id}
             type="button"
@@ -152,7 +155,7 @@ export function ProgressPill() {
             aria-hidden="true"
           >
             <span className="num">{pad2(flash.index + 1)}</span>
-            {tileLabel(tiles[flash.index], mode)}
+            {tileLabel(sections[flash.index], mode)}
           </motion.div>
         )}
       </AnimatePresence>

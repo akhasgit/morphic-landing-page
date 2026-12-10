@@ -10,9 +10,13 @@ export async function SiteFooter({ home = false, className = "" }: { home?: bool
   const waitlist = (await getSiteMode()) === "waitlist";
   const links = [
     { label: "Use cases", href: home ? "#use-cases" : "/#use-cases" },
-    { label: "Pricing", href: home ? "#pricing" : "/#pricing" },
-    // Hidden in waitlist mode; /account stays reachable by URL.
-    ...(waitlist ? [] : [{ label: "Manage account", href: site.accountUrl }]),
+    // Pricing and Manage account are hidden in waitlist mode; /account stays reachable by URL.
+    ...(waitlist
+      ? []
+      : [
+          { label: "Pricing", href: home ? "#pricing" : "/#pricing" },
+          { label: "Manage account", href: site.accountUrl },
+        ]),
     { label: "Privacy", href: "/privacy" },
     { label: "Terms", href: "/terms" },
   ];

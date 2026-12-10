@@ -1,6 +1,8 @@
 // FAQ copy (§7.8). Also feeds the FAQPage JSON-LD.
 import { site } from "./site";
 
+const BROWSERS_AND_CANCEL = "Which browsers are supported? Can I cancel?";
+
 export const faq: { q: string; a: string }[] = [
   {
     q: "What does Morphic actually change?",
@@ -31,7 +33,15 @@ export const faq: { q: string; a: string }[] = [
     a: "Anytime. Flip the toggle, or undo to any earlier version.",
   },
   {
-    q: "Which browsers are supported? Can I cancel?",
+    q: BROWSERS_AND_CANCEL,
     a: `${site.supportedBrowsers}. You can update your card or cancel your paid subscription in Manage billing.`,
   },
 ];
+
+// Waitlist mode sells nothing yet, so the billing half of the last question goes.
+const WAITLIST_FAQ = faq.map((f) => (f.q === BROWSERS_AND_CANCEL ? { q: "Which browsers are supported?", a: `${site.supportedBrowsers}.` } : f));
+
+/** The FAQ as shown (and as emitted in JSON-LD) for a site mode. */
+export function faqFor(mode: "normal" | "waitlist") {
+  return mode === "waitlist" ? WAITLIST_FAQ : faq;
+}

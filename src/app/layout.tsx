@@ -36,12 +36,17 @@ export const viewport: Viewport = {
 
 /**
  * Runs before first paint:
+ * - In waitlist mode the homepage has no Pricing section, so an old /#pricing link is
+ *   rewritten to / before the browser looks for it: the page stays on Intro and the
+ *   first-visit intro still plays.
  * - data-intro="play" once per session on the homepage hero (§7.1 first-visit intro);
  *   the CSS word-rise and the dot-field "M" burst key off it. Reduced motion or a deep
  *   link skips it.
  * - data-liquid on Chromium enables the SVG backdrop refraction on the progress pill.
  */
-const bootScript = `(function(){var d=document.documentElement;try{var u=navigator.userAgentData;if(u&&u.brands&&u.brands.some(function(b){return /Chromium/.test(b.brand)}))d.setAttribute('data-liquid','');var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;var top=!location.hash||location.hash==='#intro';if(location.pathname==='/'&&top&&!rm&&!sessionStorage.getItem('morphic:intro')){sessionStorage.setItem('morphic:intro','1');d.setAttribute('data-intro','play')}else d.setAttribute('data-intro','done')}catch(e){d.setAttribute('data-intro','done')}})();`;
+const bootScript = `(function(){var d=document.documentElement;try{/*WAITLIST*/var u=navigator.userAgentData;if(u&&u.brands&&u.brands.some(function(b){return /Chromium/.test(b.brand)}))d.setAttribute('data-liquid','');var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;var top=!location.hash||location.hash==='#intro';if(location.pathname==='/'&&top&&!rm&&!sessionStorage.getItem('morphic:intro')){sessionStorage.setItem('morphic:intro','1');d.setAttribute('data-intro','play')}else d.setAttribute('data-intro','done')}catch(e){d.setAttribute('data-intro','done')}})();`;
+
+const dropPricingHash = `if(location.pathname==='/'&&location.hash==='#pricing')history.replaceState(history.state,'',location.pathname+location.search);`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Normal site or waitlist mode, read before the first byte so there is no flash of the other one.
@@ -49,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${inter.variable} ${interTight.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: bootScript.replace("/*WAITLIST*/", mode === "waitlist" ? dropPricingHash : "") }} />
       </head>
       <body>
         <LiquidGlassFilter />

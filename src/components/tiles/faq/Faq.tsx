@@ -4,7 +4,8 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Accordion } from "radix-ui";
 import { useState } from "react";
-import { faq } from "@/config/faq";
+import { useSiteMode } from "@/components/ui/SiteMode";
+import { faqFor } from "@/config/faq";
 import { cssVars } from "@/lib/css";
 import { useOnceTrue } from "@/lib/hooks";
 import { Ph } from "@/components/ui/Ph";
@@ -16,6 +17,7 @@ const Sheet = dynamic(() => import("@/components/ui/Sheet").then((mod) => mod.Sh
  * roots sharing one controlled value). Mobile: a list; each answer opens in a glass sheet.
  */
 export function Faq() {
+  const faq = faqFor(useSiteMode());
   const [open, setOpen] = useState<string>("");
   const [sheet, setSheet] = useState<number | null>(null);
   const sheetLoaded = useOnceTrue(sheet !== null);

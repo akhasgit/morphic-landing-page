@@ -16,6 +16,10 @@ export function FloatingChrome() {
   const theme = useThemeAt(36);
   const active = useTileStore((s) => s.activeIndex);
   const mode = useSiteMode();
+  const waitlist = mode === "waitlist";
+  // Waitlist mode has no Pricing or Manage account links, so on the hero (which has its own
+  // CTA) the pill would be empty: keep it out of sight until the CTA slides in.
+  const empty = waitlist && active === 0;
 
   return (
     <>
@@ -34,19 +38,23 @@ export function FloatingChrome() {
       </a>
 
       <div data-theme={theme} className="chrome-top">
-        <div className="glass flex h-[46px] items-center rounded-full py-[5px] pr-[5px] pl-2 text-ink">
-          <a
-            href="#pricing"
-            className="rounded-full px-3 py-2 text-[14px] font-medium text-ink-2 transition-colors hover:text-ink"
-            onClick={(e) => {
-              e.preventDefault();
-              track("pill_nav", { to: "pricing", from: "top-bar" });
-              jumpToTile(tileIndex("pricing"));
-            }}
-          >
-            Pricing
-          </a>
-          {mode === "normal" && (
+        <div
+          className={`glass flex h-[46px] items-center rounded-full py-[5px] pr-[5px] text-ink ${waitlist ? "pl-px transition-[opacity,visibility] duration-200" : "pl-2"} ${empty ? "invisible opacity-0" : ""}`}
+        >
+          {!waitlist && (
+            <a
+              href="#pricing"
+              className="rounded-full px-3 py-2 text-[14px] font-medium text-ink-2 transition-colors hover:text-ink"
+              onClick={(e) => {
+                e.preventDefault();
+                track("pill_nav", { to: "pricing", from: "top-bar" });
+                jumpToTile(tileIndex("pricing"));
+              }}
+            >
+              Pricing
+            </a>
+          )}
+          {!waitlist && (
             <a
               href={site.accountUrl}
               className="rounded-full px-3 py-2 text-[14px] font-medium text-ink-2 transition-colors hover:text-ink"

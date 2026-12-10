@@ -3,7 +3,7 @@
 import { AnimatePresence, m as motion, motionValue } from "motion/react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { pad2, tileLabel, tiles } from "@/config/tiles";
+import { pad2, tileLabel, visibleTiles } from "@/config/tiles";
 import { track } from "@/lib/analytics";
 import { innerProgress, jumpToTile, sequenceTiles, useTileStore } from "@/store/tiles";
 import { useOnceTrue } from "@/lib/hooks";
@@ -18,11 +18,12 @@ const Sheet = dynamic(() => import("../ui/Sheet").then((mod) => mod.Sheet), { ss
 export function MobileDock() {
   const active = useTileStore((s) => s.activeIndex);
   const mode = useSiteMode();
+  const sections = visibleTiles(mode);
   const theme = useThemeAt("bottom");
   const [sheet, setSheet] = useState(false);
   const sheetLoaded = useOnceTrue(sheet);
   const visible = active > 0;
-  const activeId = tiles[active].id;
+  const activeId = sections[active].id;
 
   return (
     <div className="dock-wrap" data-theme={theme}>
@@ -38,10 +39,10 @@ export function MobileDock() {
           type="button"
           className="dock-nav"
           onClick={() => setSheet(true)}
-          aria-label={`Section ${active + 1} of ${tiles.length}: ${tileLabel(tiles[active], mode)}. Show all sections`}
+          aria-label={`Section ${active + 1} of ${sections.length}: ${tileLabel(sections[active], mode)}. Show all sections`}
         >
           <span className="dock-segs" aria-hidden="true">
-            {tiles.map((t, k) => (
+            {sections.map((t, k) => (
               <span key={t.id} className="dock-seg" data-state={k < active ? "passed" : k === active ? "active" : "upcoming"}>
                 {k === active && (
                   <motion.span
@@ -62,7 +63,7 @@ export function MobileDock() {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.25 }}
               >
-                {tileLabel(tiles[active], mode)}
+                {tileLabel(sections[active], mode)}
               </motion.span>
             </AnimatePresence>
           </span>
@@ -73,7 +74,7 @@ export function MobileDock() {
       {sheetLoaded && (
       <Sheet open={sheet} onOpenChange={setSheet} title="Sections">
         <ul className="-mx-2 grid gap-0.5 pb-1">
-          {tiles.map((t, k) => (
+          {sections.map((t, k) => (
             <li key={t.id}>
               <button
                 type="button"

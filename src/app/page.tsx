@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { FloatingChrome } from "@/components/chrome/FloatingChrome";
 import { MobileDock } from "@/components/chrome/MobileDock";
 import { ProgressPill } from "@/components/chrome/ProgressPill";
@@ -13,44 +14,38 @@ import { SameDataTile } from "@/components/tiles/samedata/SameDataTile";
 import { Tile } from "@/components/tiles/Tile";
 import { TileController } from "@/components/tiles/TileController";
 import { UseCasesTile } from "@/components/tiles/usecases/UseCasesTile";
+import { visibleTiles, type TileId } from "@/config/tiles";
+import { getSiteMode } from "@/lib/site-mode";
 
-/** The homepage: 9 full-screen snapping tiles (§6). */
-export default function Home() {
+// Each section's content, by tile id. The page renders only the visible ones, in order.
+const SECTIONS: Record<TileId, ReactNode> = {
+  intro: <IntroTile />,
+  "use-cases": <UseCasesTile />,
+  "same-data": <SameDataTile />,
+  "how-it-works": <HowItWorksTile />,
+  safety: <SafetyTile />,
+  features: <FeaturesTile />,
+  pricing: <PricingTile />,
+  faq: <FaqTile />,
+  "get-morphic": <GetMorphicTile />,
+};
+
+/** The homepage: full-screen snapping tiles (§6). Nine normally; eight in waitlist mode (no Pricing). */
+export default async function Home() {
+  const mode = await getSiteMode();
   return (
     <>
-      <JsonLd />
+      <JsonLd mode={mode} />
       <TileController />
       <FloatingChrome />
       <ProgressPill />
       <MobileDock />
       <main className="tile-stack">
-        <Tile index={0}>
-          <IntroTile />
-        </Tile>
-        <Tile index={1}>
-          <UseCasesTile />
-        </Tile>
-        <Tile index={2}>
-          <SameDataTile />
-        </Tile>
-        <Tile index={3}>
-          <HowItWorksTile />
-        </Tile>
-        <Tile index={4}>
-          <SafetyTile />
-        </Tile>
-        <Tile index={5}>
-          <FeaturesTile />
-        </Tile>
-        <Tile index={6}>
-          <PricingTile />
-        </Tile>
-        <Tile index={7}>
-          <FaqTile />
-        </Tile>
-        <Tile index={8}>
-          <GetMorphicTile />
-        </Tile>
+        {visibleTiles(mode).map((t, index) => (
+          <Tile key={t.id} index={index}>
+            {SECTIONS[t.id]}
+          </Tile>
+        ))}
       </main>
       <noscript>
         <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>

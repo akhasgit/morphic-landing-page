@@ -10,8 +10,6 @@ import { cssVars } from "@/lib/css";
 import { useOnceTrue } from "@/lib/hooks";
 import { checkoutUrl, type Billing } from "@/lib/links";
 import { InstallButton } from "@/components/ui/InstallButton";
-import { useSiteMode } from "@/components/ui/SiteMode";
-import { WaitlistButton } from "@/components/ui/WaitlistButton";
 import { displayPlans, type PlanId } from "./plans";
 import { usd, type PlanCatalog } from "@/lib/catalog";
 
@@ -45,7 +43,6 @@ function PaidCta({ plan, billing, label, dark }: { plan: "pro" | "power"; billin
 }
 
 export function Pricing() {
-  const waitlist = useSiteMode() === "waitlist";
   const [catalog, setCatalog] = useState<PlanCatalog | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
@@ -108,10 +105,7 @@ export function Pricing() {
                 {p.id === "free" ? "Free plan · No credit card" : price === null ? "Check back later" : billing === "yearly" ? `${usd(price / 12)}/mo equivalent, billed yearly` : "Billed monthly · cancel anytime"}
               </p>
               <div className="plan-cta">
-                {waitlist ? (
-                  // Waitlist mode: the same button on every plan, no checkout.
-                  <WaitlistButton tile={`pricing-${p.id}`} size="md" variant={pro ? "primary" : "ghost"} className="w-full" />
-                ) : p.id === "free" ? (
+                {p.id === "free" ? (
                   <InstallButton tile="pricing-free" size="md" variant="ghost" short className="w-full" />
                 ) : (
                   price === null ? <span>Plan unavailable</span> : <PaidCta plan={p.id as Exclude<PlanId, "free">} billing={billing} label={p.cta} dark={pro} />
@@ -134,9 +128,7 @@ export function Pricing() {
           Compare all features
         </button>
         <span className="pr-trust">
-          {waitlist
-            ? "Prices are planned for launch. Join the waitlist to hear first."
-            : "Cancel anytime · Secure checkout by Stripe · Card required for paid plans"}
+          Cancel anytime · Secure checkout by Stripe · Card required for paid plans
         </span>
 
       </div>
