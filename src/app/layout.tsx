@@ -5,6 +5,7 @@ import { text } from "@/lib/placeholder";
 import { LiquidGlassFilter } from "@/components/chrome/LiquidGlassFilter";
 import { AnalyticsScript } from "@/components/ui/AnalyticsScript";
 import { Providers } from "@/components/ui/Providers";
+import { getSiteMode } from "@/lib/site-mode";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -42,7 +43,9 @@ export const viewport: Viewport = {
  */
 const bootScript = `(function(){var d=document.documentElement;try{var u=navigator.userAgentData;if(u&&u.brands&&u.brands.some(function(b){return /Chromium/.test(b.brand)}))d.setAttribute('data-liquid','');var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;var top=!location.hash||location.hash==='#intro';if(location.pathname==='/'&&top&&!rm&&!sessionStorage.getItem('morphic:intro')){sessionStorage.setItem('morphic:intro','1');d.setAttribute('data-intro','play')}else d.setAttribute('data-intro','done')}catch(e){d.setAttribute('data-intro','done')}})();`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Normal site or waitlist mode, read before the first byte so there is no flash of the other one.
+  const mode = await getSiteMode();
   return (
     <html lang="en" className={`${inter.variable} ${interTight.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <head>
@@ -50,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <LiquidGlassFilter />
-        <Providers>{children}</Providers>
+        <Providers mode={mode}>{children}</Providers>
         <AnalyticsScript />
       </body>
     </html>

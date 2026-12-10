@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { site } from "@/config/site";
 import { isSet, text } from "@/lib/placeholder";
+import { getSiteMode } from "@/lib/site-mode";
 import { Ph } from "./Ph";
 import "./site-footer.css";
 
 /** Slim footer (§7.9). On the homepage it's pinned inside the final tile. */
-export function SiteFooter({ home = false, className = "" }: { home?: boolean; className?: string }) {
+export async function SiteFooter({ home = false, className = "" }: { home?: boolean; className?: string }) {
+  const waitlist = (await getSiteMode()) === "waitlist";
   const links = [
     { label: "Use cases", href: home ? "#use-cases" : "/#use-cases" },
     { label: "Pricing", href: home ? "#pricing" : "/#pricing" },
-    { label: "Manage account", href: site.accountUrl },
+    // Hidden in waitlist mode; /account stays reachable by URL.
+    ...(waitlist ? [] : [{ label: "Manage account", href: site.accountUrl }]),
     { label: "Privacy", href: "/privacy" },
     { label: "Terms", href: "/terms" },
   ];

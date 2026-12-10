@@ -1,0 +1,45 @@
+/* ───────── /4dm1n: the waitlist switch (on top of the /account styles) ───────── */
+
+.admin-field { display: flex; flex-direction: column; gap: 6px; align-self: stretch; }
+.admin-switch-block { display: flex; flex-direction: column; gap: 12px; }
+.admin-switch-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.admin-state { font-size: 15px; font-weight: 600; }
+
+.admin-switch {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid var(--light-border);
+  background: #e4e4e7;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.admin-switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.admin-switch:disabled { opacity: 0.6; cursor: default; }
+.admin-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.admin-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(10 10 11 / 0.25);
+  transition: transform 160ms ease;
+}
+.admin-switch[aria-checked="true"] .admin-switch-thumb { transform: translateX(22px); }
+
+.admin-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f6f6fb;
+  border: 1px solid var(--light-border);
+}
+.admin-result { outline: none; }
+.admin-result:empty { display: none; }

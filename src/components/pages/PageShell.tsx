@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AppIcon } from "../ui/AppIcon";
-import { InstallButton } from "../ui/InstallButton";
+import { CtaButton } from "../ui/CtaButton";
 import { SiteFooter } from "../ui/SiteFooter";
 import "./pages.css";
 
@@ -25,7 +25,7 @@ export function PageShell({
           <AppIcon size={28} />
           <span>Morphic</span>
         </Link>
-        {cta && <InstallButton tile="page-header" size="sm" short />}
+        {cta && <CtaButton tile="page-header" size="sm" short />}
       </header>
       <main className="page-main">{children}</main>
       <SiteFooter className="page-footer" />

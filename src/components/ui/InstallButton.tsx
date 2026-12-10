@@ -19,7 +19,7 @@ const SHORT: Record<BrowserKind, string> = {
   mobile: "Get the link",
 };
 
-type Props = {
+export type InstallButtonProps = {
   /** utm_medium + analytics `tile` */
   tile: string;
   size?: "lg" | "md" | "sm";
@@ -37,7 +37,7 @@ type Props = {
  * "Get Morphic for Chrome" with a tooltip; mobile/tablet → "Get the link" email sheet.
  * All label variants sit in one grid cell so swapping after hydration never shifts layout.
  */
-export function InstallButton({ tile, size = "lg", variant = "primary", short, sweep, className = "", style, icon, onPointerEnter }: Props) {
+export function InstallButton({ tile, size = "lg", variant = "primary", short, sweep, className = "", style, icon, onPointerEnter }: InstallButtonProps) {
   const kind = useBrowserKind();
   const openEmail = useUi((s) => s.openEmail);
   const labels = short ? SHORT : FULL;
