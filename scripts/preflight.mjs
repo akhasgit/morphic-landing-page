@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-const required = ["MORPHIC_API_URL", "NEXT_PUBLIC_SITE_URL", "NEXT_PUBLIC_CHROME_STORE_URL", "NEXT_PUBLIC_SUPPORT_EMAIL", "NEXT_PUBLIC_LEGAL_ENTITY"];
+const required = ["MORPHIC_API_URL", "NEXT_PUBLIC_SITE_URL", "NEXT_PUBLIC_CHROME_STORE_URL", "NEXT_PUBLIC_SUPPORT_EMAIL"];
 const issues = required.filter(key => !process.env[key]?.trim() || process.env[key].includes("{{")).map(key => `Missing ${key}`);
 function publicUrl(key) {
   try {

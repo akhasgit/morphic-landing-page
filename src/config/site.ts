@@ -22,7 +22,8 @@ export const site = {
   emailCaptureEndpoint: "{{FORM_OR_API_ENDPOINT}}",
   uninstallFeedbackEndpoint: process.env.NEXT_PUBLIC_FEEDBACK_ENDPOINT ?? "{{FORM_OR_API_ENDPOINT}}",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "{{support@YOUR_DOMAIN}}",
-  legalEntity: process.env.NEXT_PUBLIC_LEGAL_ENTITY ?? "{{LEGAL_ENTITY_NAME}}",
+  // Shown in the footer ("© 2026 Morphic").
+  legalEntity: "Morphic",
   social: { x: "{{}}", productHunt: "{{}}", github: "{{}}" },
   supportedBrowsers: "Chrome on desktop",
   socialProof: [] as { quote: string; name: string; role: string }[], // empty = hidden

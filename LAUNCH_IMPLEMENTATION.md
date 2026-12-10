@@ -14,7 +14,7 @@ Updated 2026-11-20. The landing and account site is implemented and tested with 
 
 The site typecheck and production build passed. A Chromium test built the website and exercised first-install welcome, tester redemption, saved history, download, deletion, side-panel checkout and the billing portal across both repositories. It checked command and reply ownership directly in an isolated PostgreSQL schema. The journey used an unpacked extension, local sign-in and simulated model and Stripe responses.
 
-Configure `MORPHIC_API_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CHROME_STORE_URL`, `NEXT_PUBLIC_SUPPORT_EMAIL` and `NEXT_PUBLIC_LEGAL_ENTITY` from [.env.example](.env.example). Publish reviewed content at `/privacy` and `/terms` or configure `MORPHIC_PRIVACY_POLICY_URL` and `MORPHIC_TERMS_URL`. Enable `NEXT_PUBLIC_PAID_PLANS_ENABLED` when opening paid acquisition. Public variables take effect at build time.
+Configure `MORPHIC_API_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CHROME_STORE_URL` and `NEXT_PUBLIC_SUPPORT_EMAIL` from [.env.example](.env.example). Publish reviewed content at `/privacy` and `/terms` or configure `MORPHIC_PRIVACY_POLICY_URL` and `MORPHIC_TERMS_URL`. Enable `NEXT_PUBLIC_PAID_PLANS_ENABLED` when opening paid acquisition. Public variables take effect at build time.
 
 ```bash
 npm ci
