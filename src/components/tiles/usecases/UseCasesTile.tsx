@@ -3,7 +3,7 @@ import { cssVars } from "@/lib/css";
 import { UseCasesVisual } from "./UseCasesVisual";
 import "./usecases.css";
 
-/** Tile 02 — Use cases · dark "cinema" carousel of real recordings (§7.2). */
+/** Tile 02 — Use cases · dark "cinema" carousel of demo videos (§7.2). */
 export function UseCasesTile() {
   return (
     <>
@@ -15,7 +15,7 @@ export function UseCasesTile() {
             What will you morph first?
           </h2>
           <p className="uc-sub reveal" style={cssVars({ i: 2 })}>
-            Real recordings of Morphic on real websites.
+            Four sites, four prompts, one switch.
           </p>
         </header>
         <ul className="sr-only">

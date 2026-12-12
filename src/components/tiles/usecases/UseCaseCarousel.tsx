@@ -13,7 +13,7 @@ import {
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useCases, type UseCase } from "@/config/useCases";
+import { useCases, videoSources, type UseCase } from "@/config/useCases";
 import { track } from "@/lib/analytics";
 import { useIsDesktop } from "@/lib/hooks";
 import { innerProgress } from "@/store/tiles";
@@ -22,6 +22,13 @@ import { DemoPlaceholder } from "./DemoPlaceholder";
 
 const N = useCases.length;
 const PLACEHOLDER_MS = 8000;
+/** Card shape, matching the 16:9 videos so nothing is cropped. */
+const RATIO = 16 / 9;
+/**
+ * How far from the focus a card stays fully drawn. A card's offset wraps from +N/2 to −N/2,
+ * so it must have faded out by then; with only a few cards that point is close to the focus.
+ */
+const REACH = Math.min(2.5, N / 2 - 0.5);
 const wrap = (v: number) => ((v % N) + N) % N;
 /** Continuous offset of card i from the focus position, wrapped to [-N/2, N/2). */
 const wrapOffset = (i: number, pos: number) => {
@@ -55,7 +62,7 @@ export default function UseCaseCarousel() {
 
   const running = isActive && !paused && lightbox === null;
 
-  // ── Card size from the stage: min(64vw, stageH × 1.6, 1040) at 16:10; 90vw on mobile.
+  // ── Card size from the stage: min(64vw, stageH × 16/9, 1040) at 16:9; 90vw on mobile.
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -64,9 +71,9 @@ export default function UseCaseCarousel() {
       const vw = window.innerWidth;
       const mobile = vw < 1024;
       // Leave room above for breathing space and below for the reflection.
-      let cardW = mobile ? vw * 0.9 : Math.min(vw * 0.64, (h - 40) * 1.6, 1040);
-      if (mobile) cardW = Math.min(cardW, (h - 16) * 1.6);
-      setSize({ cardW: Math.round(cardW), cardH: Math.round(cardW / 1.6), mobile });
+      let cardW = mobile ? vw * 0.9 : Math.min(vw * 0.64, (h - 40) * RATIO, 1040);
+      if (mobile) cardW = Math.min(cardW, (h - 16) * RATIO);
+      setSize({ cardW: Math.round(cardW), cardH: Math.round(cardW / RATIO), mobile });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -115,8 +122,11 @@ export default function UseCaseCarousel() {
   }, []);
 
   // ── Playback: only the focused card plays, from 0 each time it gains focus.
+  // Cards (and their <video>s) mount only once the stage is measured, so wait for that.
+  const cardsMounted = size.cardW > 0;
   const lastFocused = useRef(-1);
   useEffect(() => {
+    if (!cardsMounted) return;
     const uc = useCases[active];
     const video = uc.video ? videos.current[active] : null;
     if (lastFocused.current !== active) {
@@ -203,7 +213,7 @@ export default function UseCaseCarousel() {
         video.pause();
       }
     };
-  }, [active, running, isCurrent, progress, setAmbient, step]);
+  }, [cardsMounted, active, running, isCurrent, progress, setAmbient, step]);
 
   // ── Horizontal trackpad swipe moves the carousel; vertical wheel is never intercepted.
   useEffect(() => {
@@ -416,14 +426,16 @@ function Card({
   // Neighbors angle toward the center.
   const rotateY = useTransform(offset, (o) => (mobile ? 0 : -Math.sign(o) * Math.min(Math.abs(o), 1.5) * 30));
   const scale = useTransform(offset, (o) => 1 - Math.min(Math.abs(o), 2) * 0.1);
+  // Fade from REACH to REACH + 0.5, so a card is invisible by the time it wraps to the far side.
   const opacity = useTransform(offset, (o) => {
     const a = Math.abs(o);
-    return a > 2.5 ? 0 : 1 - a * 0.3;
+    if (a <= REACH) return 1 - a * 0.3;
+    return Math.max(0, (1 - REACH * 0.3) * (1 - (a - REACH) / 0.5));
   });
   const blur = useTransform(offset, (o) => `blur(${Math.min(Math.abs(o), 2) * 1.5}px)`);
   const dim = useTransform(offset, (o) => Math.min(Math.abs(o), 2) * 0.25);
   const zIndex = useTransform(offset, (o) => 100 - Math.round(Math.min(Math.abs(o), 3) * 10));
-  const visibility = useTransform(offset, (o) => (Math.abs(o) > 2.6 ? "hidden" : "visible"));
+  const visibility = useTransform(offset, (o) => (Math.abs(o) >= REACH + 0.45 ? "hidden" : "visible"));
 
   // Hover tilt on the focused card (±3°) + moving specular sheen.
   const tx = useSpring(0, { stiffness: 160, damping: 18 });
@@ -475,8 +487,7 @@ function Card({
               poster={showPoster ? uc.video.poster : undefined}
               aria-label={`${uc.title}: ${uc.outcome}`}
             >
-              {uc.video.webm && <source src={uc.video.webm} type="video/webm" />}
-              <source src={uc.video.mp4} type="video/mp4" />
+              <VideoSources src={uc.video.src} />
             </video>
           ) : (
             <DemoPlaceholder uc={uc} />
@@ -501,6 +512,11 @@ function Card({
       </motion.div>
     </motion.div>
   );
+}
+
+/** One `<source>` per encoded width; the browser plays the first whose media query matches. */
+function VideoSources({ src }: { src: string }) {
+  return videoSources(src).map((s) => <source key={s.src} src={s.src} media={s.media} type="video/mp4" />);
 }
 
 function Lightbox({ index, onClose }: { index: number | null; onClose: () => void }) {
@@ -528,7 +544,9 @@ function Lightbox({ index, onClose }: { index: number | null; onClose: () => voi
                 </Dialog.Description>
                 <div className="uc-lightbox-media">
                   {uc.video ? (
-                    <video src={uc.video.mp4} poster={uc.video.poster} controls autoPlay muted playsInline className="h-full w-full" />
+                    <video poster={uc.video.poster} controls autoPlay muted playsInline className="h-full w-full">
+                      <VideoSources src={uc.video.src} />
+                    </video>
                   ) : (
                     <DemoPlaceholder uc={uc} />
                   )}
