@@ -370,7 +370,7 @@
   position: relative;
   margin-top: 14px;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   max-height: calc(94dvh - 120px);
   border-radius: 16px;
   overflow: hidden;
