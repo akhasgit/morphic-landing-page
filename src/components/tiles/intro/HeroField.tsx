@@ -33,5 +33,5 @@ export function HeroField() {
     return cleanup;
   }, []);
 
-  return <DotField theme="light" active={isActive} intro="logo-burst" textSafe="#hero-copy" />;
+  return <DotField theme="light" active={isActive} intro="logo-burst" textSafe=".hero-copy" />;
 }

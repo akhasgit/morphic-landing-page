@@ -14,7 +14,10 @@ import { useThemeAt } from "./useThemeAt";
 const FULL = motionValue(1);
 const Sheet = dynamic(() => import("../ui/Sheet").then((mod) => mod.Sheet), { ssr: false });
 
-/** Bottom glass dock with story-style segments (§6.6). Hidden on the hero. */
+/**
+ * Bottom glass dock with story-style segments (§6.6), on every section including the hero,
+ * where it is the only CTA below 1024px. Slides in once as the hero copy reveals.
+ */
 export function MobileDock() {
   const active = useTileStore((s) => s.activeIndex);
   const mode = useSiteMode();
@@ -22,18 +25,15 @@ export function MobileDock() {
   const theme = useThemeAt("bottom");
   const [sheet, setSheet] = useState(false);
   const sheetLoaded = useOnceTrue(sheet);
-  const visible = active > 0;
   const activeId = sections[active].id;
 
   return (
     <div className="dock-wrap" data-theme={theme}>
       <motion.div
         className="dock glass"
-        initial={false}
-        animate={visible ? { y: 0, opacity: 1 } : { y: 90, opacity: 0 }}
-        transition={{ type: "spring", stiffness: 360, damping: 34 }}
-        aria-hidden={!visible}
-        inert={!visible}
+        initial={{ y: 90, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 360, damping: 34, delay: 0.5 }}
       >
         <button
           type="button"
