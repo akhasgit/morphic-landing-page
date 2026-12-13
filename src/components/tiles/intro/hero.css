@@ -3,13 +3,15 @@
 .hero-content {
   z-index: 1;
 }
+/* Desktop: the two copy blocks stack in the left five columns, centered as a pair by the
+   1fr rows around them; the demo spans every row on the right. */
 .hero-grid {
   flex: 1;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: 1fr auto auto 1fr;
   column-gap: 24px;
-  align-items: center;
 }
 .hero-copy {
   grid-column: 1 / span 5;
@@ -18,8 +20,15 @@
   align-items: flex-start;
   min-width: 0;
 }
+.hero-copy-top {
+  grid-row: 2;
+}
+.hero-copy-bottom {
+  grid-row: 3;
+}
 .hero-demo-col {
   grid-column: 6 / span 7;
+  grid-row: 1 / -1;
   align-self: stretch;
   min-height: 0;
   display: flex;
@@ -287,15 +296,15 @@
   margin-top: 0;
 }
 
+/* Below 1024px: headline → demo → description, in DOM order. The dock shows on the hero
+   here and carries the CTA, so the hero's own CTA hides and the tile keeps the dock's
+   bottom padding (--chrome-bottom). */
 @media (max-width: 1023px) {
   .hero-copy {
     align-items: stretch;
   }
-  .hero-copy > :first-child {
+  .hero-copy-top > :first-child {
     align-self: flex-start;
-  }
-  .hero-content {
-    padding-bottom: max(14px, env(safe-area-inset-bottom));
   }
   .hero-grid {
     display: flex;
@@ -312,11 +321,16 @@
   }
   .hero-body {
     font-size: 15px;
-    margin-top: 10px;
+    margin-top: 0;
   }
   .hero-ctas {
     margin-top: 16px;
     width: 100%;
+  }
+  .hero-ctas:not([data-secondary]),
+  .hero-ctas > .hero-waitlist,
+  .hero-ctas > .hero-cta {
+    display: none;
   }
   .hero-cta {
     flex: 1;

@@ -12,12 +12,16 @@ import { joinWaitlist } from "@/lib/waitlist";
 import { useUi } from "@/store/ui";
 import "@/components/ui/waitlist.css";
 
-/** Primary install CTA (brand sweep + dot-field shockwave on hover) and the demo video button. */
+/**
+ * Primary install CTA (brand sweep + dot-field shockwave on hover) and the demo video button.
+ * Below 1024px the primary CTA hides (the dock carries it); `data-secondary` keeps the row
+ * when the demo button is there.
+ */
 export function HeroCtas() {
   const setVideoOpen = useUi((s) => s.setVideoOpen);
   const mode = useSiteMode();
   return (
-    <div className="hero-ctas">
+    <div className="hero-ctas" data-secondary={demoVideoConfigured || undefined}>
       {mode === "waitlist" ? (
         <HeroWaitlistForm />
       ) : (

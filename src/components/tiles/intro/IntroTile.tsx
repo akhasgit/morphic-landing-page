@@ -13,7 +13,11 @@ import "./hero.css";
 
 const H1 = "Tell any website how to look.";
 
-/** Tile 01 — Intro (§7.1). The H1 and copy are static HTML (the LCP element). */
+/**
+ * Tile 01 — Intro (§7.1). The H1 and copy are static HTML (the LCP element).
+ * The copy is two blocks around the demo: side by side on desktop, and stacked
+ * headline → demo → description below 1024px, where the dock carries the CTA.
+ */
 export async function IntroTile() {
   const words = H1.split(" ");
   const waitlist = (await getSiteMode()) === "waitlist";
@@ -22,7 +26,7 @@ export async function IntroTile() {
       <HeroField />
       <div className="tile-content hero-content">
         <div className="hero-grid">
-          <div id="hero-copy" className="hero-copy">
+          <div className="hero-copy hero-copy-top">
             <div className="reveal" style={cssVars({ i: 0 })}>
               {waitlist ? (
                 <WaitlistEyebrow />
@@ -48,7 +52,13 @@ export async function IntroTile() {
             <p className="hero-line reveal" style={cssVars({ i: 2 })}>
               <RotatingLine />
             </p>
+          </div>
 
+          <div className="hero-demo-col reveal intro-fade" style={cssVars({ i: 3, d: "880ms" })}>
+            <HeroDemo />
+          </div>
+
+          <div className="hero-copy hero-copy-bottom">
             <p className="body-copy hero-body reveal" style={cssVars({ i: 3 })}>
               Morphic is a Chrome extension that rebuilds the page you&rsquo;re on into the interface you describe — using the site&rsquo;s
               real, live data. Undo anything. Flip back to the original in one click.
@@ -62,10 +72,6 @@ export async function IntroTile() {
               {waitlist ? "Free to join · " : "Free plan · No credit card · "}
               <Ph value={site.supportedBrowsers} />
             </p>
-          </div>
-
-          <div className="hero-demo-col reveal intro-fade" style={cssVars({ i: 3, d: "880ms" })}>
-            <HeroDemo />
           </div>
         </div>
       </div>
